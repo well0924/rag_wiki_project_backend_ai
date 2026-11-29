@@ -37,6 +37,8 @@ jobs:
         env:
           EMBEDDING_PROVIDER: openai
           LLM_PROVIDER: openai
+          # 키가 비면 config 검증에서 시작 실패하도록 되어 있음. import만 확인하므로 가짜 키 사용 (실제 호출 없음)
+          OPENAI_API_KEY: ci-dummy-key
         run: python -c "import app.main"
 
       - name: Docker build check (push 안 함)
