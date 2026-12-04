@@ -66,6 +66,22 @@ docker compose exec ai python /tmp/eval/run_search_eval.py \
 docker compose cp ai:/tmp/search_eval_result.csv .
 ```
 
+**로컬 실험 환경** (서버 없이. 개선안 비교는 여기서 함. 배경은 decision-log 2026-12-05)
+```bash
+# 1. 평가용 DB (운영과 같은 이미지, 이 PC에서만 접속)
+docker run -d --name wiki-eval-db -e POSTGRES_PASSWORD=eval -e POSTGRES_DB=wiki -p 127.0.0.1:5433:5432 pgvector/pgvector:pg16
+# 2. 운영과 같은 그룹·문서 ID로 시드 (여러 번 실행해도 같은 상태)
+docker cp eval/local_seed.sql wiki-eval-db:/tmp/local_seed.sql
+docker exec wiki-eval-db psql -U postgres -d wiki -f /tmp/local_seed.sql
+# 3. 접속 정보 (PowerShell은 $env:이름="값" 형식). OPENAI_API_KEY는 .env에서 읽음
+export POSTGRES_HOST=localhost POSTGRES_PORT=5433 POSTGRES_USER=postgres POSTGRES_PASSWORD=eval POSTGRES_DB=wiki EMBEDDING_PROVIDER=openai LLM_PROVIDER=mock
+# 4. 원본 md 파일로 재인덱싱 (현재 app의 청킹 방식이 그대로 적용됨) → 측정
+python eval/reindex_docs.py --docs "<데모 문서 폴더>"
+python eval/run_search_eval.py --account demo-a=3,4 --account demo-b=3
+```
+- 재인덱싱 스크립트는 DB 주소가 localhost가 아니면 실행하지 않습니다.
+- Windows의 Git Bash에서는 `/tmp` 경로가 바뀌므로 `MSYS_NO_PATHCONV=1`을 앞에 붙입니다.
+
 옵션
 - `--thresholds 0.25,0.3,0.35`: 비교할 하한 값
 - `--show 0.3`: 실패 목록을 보여 줄 하한
