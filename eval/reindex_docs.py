@@ -99,7 +99,8 @@ async def run(args) -> int:
 
 def main() -> None:
     p = argparse.ArgumentParser(description="평가용 재인덱싱 (로컬 DB 전용)")
-    p.add_argument("--docs", type=Path, required=True, help="문서 원본 폴더 (하위 폴더 포함)")
+    p.add_argument("--docs", type=Path, default=Path(__file__).resolve().parent / "demo_docs",
+                   help="문서 원본 폴더 (하위 폴더 포함, 기본: eval/demo_docs)")
     p.add_argument("--dry-run", action="store_true", help="매칭 결과만 보여 주고 끝냄")
     p.add_argument("--allow-remote", action="store_true", help="로컬이 아닌 DB에도 실행 (주의)")
     sys.exit(asyncio.run(run(p.parse_args())))

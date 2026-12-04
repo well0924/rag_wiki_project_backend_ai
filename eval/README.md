@@ -75,16 +75,17 @@ docker cp eval/local_seed.sql wiki-eval-db:/tmp/local_seed.sql
 docker exec wiki-eval-db psql -U postgres -d wiki -f /tmp/local_seed.sql
 # 3. 접속 정보 (PowerShell은 $env:이름="값" 형식). OPENAI_API_KEY는 .env에서 읽음
 export POSTGRES_HOST=localhost POSTGRES_PORT=5433 POSTGRES_USER=postgres POSTGRES_PASSWORD=eval POSTGRES_DB=wiki EMBEDDING_PROVIDER=openai LLM_PROVIDER=mock
-# 4. 원본 md 파일로 재인덱싱 (현재 app의 청킹 방식이 그대로 적용됨) → 측정
-python eval/reindex_docs.py --docs "<데모 문서 폴더>"
+# 4. 원본 md 파일(eval/demo_docs)로 재인덱싱 (현재 app의 청킹 방식이 그대로 적용됨) → 측정
+python eval/reindex_docs.py
 python eval/run_search_eval.py --account demo-a=3,4 --account demo-b=3
 ```
+- `eval/demo_docs/`는 운영에 올린 데모 문서 15개의 원본입니다 (파일 이름 = 문서 제목). 문서를 고치면 운영에도 다시 올려야 평가가 맞습니다.
 - 재인덱싱 스크립트는 DB 주소가 localhost가 아니면 실행하지 않습니다.
 - Windows의 Git Bash에서는 `/tmp` 경로가 바뀌므로 `MSYS_NO_PATHCONV=1`을 앞에 붙입니다.
 
 옵션
-- `--thresholds 0.25,0.3,0.35`: 비교할 하한 값
-- `--show 0.3`: 실패 목록을 보여 줄 하한
+- `--thresholds 0.25,0.3,0.32,0.35`: 비교할 하한 값 (0.32가 현재 서비스 값)
+- `--show 0.32`: 실패 목록을 보여 줄 하한
 - `--out`: 질문별 기록 CSV. Excel에서 바로 열립니다.
 
 출력

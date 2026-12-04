@@ -235,8 +235,8 @@ def main() -> None:
     p.add_argument("--account", action="append", required=True, help="계정=그룹ID,그룹ID (예: demo-a=3,4)")
     p.add_argument("--csv", type=Path, default=DEFAULT_CSV, help="질문 파일")
     p.add_argument("--out", type=Path, default=Path("search_eval_result.csv"), help="질문별 결과 CSV")
-    p.add_argument("--thresholds", type=lambda s: [float(x) for x in s.split(",")], default=[0.25, 0.3, 0.35])
-    p.add_argument("--show", type=float, default=0.3, help="실패 목록을 보여 줄 하한")
+    p.add_argument("--thresholds", type=lambda s: [float(x) for x in s.split(",")], default=[0.25, 0.3, 0.32, 0.35])
+    p.add_argument("--show", type=float, default=0.32, help="실패 목록을 보여 줄 하한")
     sys.exit(asyncio.run(run(p.parse_args())))
 
 
