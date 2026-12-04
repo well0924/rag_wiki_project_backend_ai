@@ -230,7 +230,7 @@ flowchart LR
 
 | 단계 | 장치 | 효과 |
 |---|---|---|
-| 검색 | 코사인 유사도 하한 `SEARCH_MIN_SIMILARITY` (기본 0.3) | 가장 가까운 청크라도 질문과 무관하면 근거에서 제외 |
+| 검색 | 코사인 유사도 하한 `SEARCH_MIN_SIMILARITY` (기본 0.32) | 가장 가까운 청크라도 질문과 무관하면 근거에서 제외 |
 | 검색 | 관련 청크 0개면 LLM 호출 생략, 고정 안내 문구 반환 | 근거 없는 답변 원천 차단 + 비용 절감 |
 | 생성 | 문서 근거만 사용 / 문장별 출처 `[n]` 표기 강제 / `temperature=0` | 문서 밖 지식·추측 억제 |
 | 생성 | 답할 수 없으면 `NO_ANSWER` 신호만 출력 → 서버가 고정 문구로 치환 | 모델이 지어낸 애매한 답변 차단 |
@@ -278,7 +278,7 @@ sequenceDiagram
 | `LLM_PROVIDER` | `mock` (기본) | 검색된 청크를 그대로 반환 (GPT 호출 없음) |
 | | `openai` | OpenAI gpt-4o-mini |
 | `SEARCH_TOP_K` | `3` | LLM에 근거로 넘길 최대 청크 수 |
-| `SEARCH_MIN_SIMILARITY` | `0.3` | 유사도 하한 (임베딩 모델마다 점수 분포가 달라 평가셋으로 보정) |
+| `SEARCH_MIN_SIMILARITY` | `0.32` | 유사도 하한 (임베딩 모델마다 점수 분포가 달라 평가셋으로 보정) |
 | `INTERNAL_API_KEY` | - | Spring과 공유하는 서버 간 인증 키 (Spring의 `internal.api-key`와 동일) |
 
 예) 임베딩은 로컬 모델로 비용 없이 처리하고 답변만 GPT로 생성: `EMBEDDING_PROVIDER=local`, `LLM_PROVIDER=openai`

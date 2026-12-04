@@ -28,9 +28,53 @@ def split_text_by_tokens(text: str, chunk_size: int = 500, chunk_overlap: int = 
         end = start + chunk_size
         chunk_tokens = tokens[start:end]
         chunks.append(tokenizer.decode(chunk_tokens))
-        start += (chunk_size - chunk_overlap)
-        if start >= len(tokens) or chunk_size <= chunk_overlap:
+        # 이번 청크가 끝까지 담았으면 종료 (다음 시작점만 보고 판단하면 겹침 구간만 든 중복 청크가 하나 더 생김)
+        if end >= len(tokens) or chunk_size <= chunk_overlap:
             break
+        start += (chunk_size - chunk_overlap)
+    return chunks
+
+# 마크다운 1~2단계 제목 줄 (#, ##). ###부터는 상위 섹션에 포함
+_SECTION_HEADING = re.compile(r"^#{1,2}[ \t]+\S", re.MULTILINE)
+
+def split_into_sections(text: str) -> list[str]:
+    """
+    마크다운 제목(#, ##) 기준으로 섹션 분리
+    - 제목이 없는 문서(PDF, DOCX, 일반 텍스트)는 전체를 한 섹션으로 반환 → 기존 토큰 분할과 동일하게 동작
+    - 제목만 있고 본문이 없는 부분(문서 맨 위 "# 제목" 등)은 다음 섹션 앞에 붙임
+      (내용 없는 청크가 검색 상위 자리를 차지하지 않도록)
+    - 결정 배경: docs/decision-log.md "검색 개선 1: 청크를 섹션 단위로 나누기"
+    """
+    if not text.strip():
+        return []
+    starts = [m.start() for m in _SECTION_HEADING.finditer(text)]
+    if not starts:
+        return [text]
+    if starts[0] != 0:
+        starts.insert(0, 0)
+
+    sections: list[str] = []
+    pending = ""
+    for begin, end in zip(starts, starts[1:] + [len(text)]):
+        part = pending + text[begin:end]
+        has_body = any(line.strip() and not _SECTION_HEADING.match(line) for line in part.splitlines())
+        if not has_body:
+            pending = part
+            continue
+        pending = ""
+        sections.append(part.strip())
+    if pending.strip():
+        if sections:
+            sections[-1] = f"{sections[-1]}\n\n{pending.strip()}"
+        else:
+            sections.append(pending.strip())
+    return sections
+
+def split_text_into_chunks(text: str, chunk_size: int = 500, chunk_overlap: int = 50) -> list[str]:
+    """섹션 단위로 나눈 뒤, chunk_size를 넘는 섹션만 토큰 단위로 다시 분할"""
+    chunks: list[str] = []
+    for section in split_into_sections(text):
+        chunks.extend(split_text_by_tokens(section, chunk_size, chunk_overlap))
     return chunks
 
 async def get_embedding_vector(texts: list[str]) -> list[list[float]]:
@@ -53,7 +97,7 @@ async def process_and_store_document(document_id: int, content: str):
     - 같은 문서가 다시 들어와도(메시지 재전달, 재처리) 청크가 중복 적재되지 않도록
       기존 청크 삭제 + 신규 적재를 하나의 트랜잭션으로 처리 (멱등성)
     """
-    chunks = split_text_by_tokens(content, chunk_size=500, chunk_overlap=50)
+    chunks = split_text_into_chunks(content, chunk_size=500, chunk_overlap=50)
     if not chunks:
         return
 

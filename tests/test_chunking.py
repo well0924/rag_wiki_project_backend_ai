@@ -31,6 +31,16 @@ def test_long_text_is_split_within_chunk_size_with_overlap():
     assert sum(len(t) for t in chunk_tokens) - 50 * (len(chunks) - 1) == total_tokens
 
 
+def test_text_that_fits_in_one_chunk_has_no_duplicate_tail_chunk():
+    # 451~500토큰: 첫 청크에 전부 들어가므로 겹침 구간만 든 두 번째 청크가 생기면 안 됨
+    text = " ".join(f"word{i}" for i in range(150))
+    while len(tokenizer.encode(text)) < 480:
+        text += " x"
+    assert 450 < len(tokenizer.encode(text)) <= 500
+
+    assert split_text_by_tokens(text, chunk_size=500, chunk_overlap=50) == [text]
+
+
 def test_overlap_not_smaller_than_chunk_size_does_not_loop_forever():
     text = " ".join(f"word{i}" for i in range(300))
 

@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     #   (관련 문서가 하나도 없으면 LLM을 호출하지 않고 "찾을 수 없음" 응답 → 억지 답변 차단)
     #   임베딩 모델마다 점수 분포가 다르므로 평가셋으로 보정 후 환경변수로 조정
     SEARCH_TOP_K: int = 3
-    SEARCH_MIN_SIMILARITY: float = 0.3
+    SEARCH_MIN_SIMILARITY: float = 0.32  # 섹션 단위 청크 기준으로 평가셋 보정 (decision-log 2026-12-05)
 
     # 5. 개별 접속 정보를 조합한 비동기(asyncpg) DB URL
     @computed_field
