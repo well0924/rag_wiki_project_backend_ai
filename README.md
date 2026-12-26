@@ -151,6 +151,8 @@ flowchart TD
 
 - 실패할 때마다 Spring에 `FAILED`를 알리고, 재시도에 성공하면 `FAILED → PROCESSING → COMPLETED`로 복구됩니다.
 - DLQ 메시지에는 원본 필드와 함께 `originalMessageId`, `reason`, `failedAt`이 남아 원인 확인 후 재발행할 수 있습니다 (최근 1,000건 보관).
+- 스트림 길이 제한(MAXLEN ~1000)으로 PEL에 있던 메시지가 잘리면, XCLAIM 결과가 비어 재처리 없이 건너뜁니다. 이 경우 DLQ에도 기록되지 않습니다.
+- PEL 점검은 한 번에 100건씩 합니다. 대기 메시지가 많으면 회수가 늦어질 수 있습니다.
 - `XPENDING`의 `IDLE` 옵션은 Redis 6.2+ 전용이라, 로컬(Redis 5)에서도 동작하도록 경과 시간은 코드에서 직접 비교합니다.
 
 ### 동작 캡처
